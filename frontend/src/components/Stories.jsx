@@ -663,6 +663,7 @@ export default function Stories() {
     <>
       <div className="stories-wrap">
         <button type="button" className="story-tile add" onClick={() => fileRef.current && fileRef.current.click()}>
+          <img className="add-photo" src={avatarOf(user, 300)} alt="" />
           <IconPlus />
           <span>Create story</span>
         </button>

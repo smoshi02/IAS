@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Comment;
+use App\Models\CommentReaction;
 use App\Models\Friendship;
 use App\Models\Like;
 use App\Models\Post;
@@ -70,13 +71,18 @@ class PostController extends Controller
         ];
     }
 
-    private function fmtComment(Comment $c): array
+    private function fmtComment(Comment $c, $uid = null): array
     {
+        $rx = $c->relationLoaded('reactions') ? $c->reactions : collect();
+
         return [
-            'id'         => $c->id,
-            'body'       => $c->body,
-            'created_at' => $c->created_at->toIso8601String(),
-            'user'       => ['id' => $c->user->id, 'name' => $this->fullName($c->user), 'avatar' => $c->user->avatar_url],
+            'id'          => $c->id,
+            'body'        => $c->body,
+            'created_at'  => $c->created_at->toIso8601String(),
+            'user'        => ['id' => $c->user->id, 'name' => $this->fullName($c->user), 'avatar' => $c->user->avatar_url],
+            'likes_count' => $rx->count(),
+            'reactions'   => $rx->groupBy('type')->map(fn ($g) => $g->count()),
+            'my_reaction' => $uid ? optional($rx->firstWhere('user_id', $uid))->type : null,
         ];
     }
 
@@ -224,10 +230,41 @@ class PostController extends Controller
         ];
     }
 
-    public function comments(Post $post)
+    public function comments(Request $r, Post $post)
     {
-        return $post->comments()->with('user:id,first_name,last_name,avatar_path')->oldest()->get()
-            ->map(fn ($c) => $this->fmtComment($c));
+        $uid = $r->user()->id;
+
+        return $post->comments()
+            ->with(['user:id,first_name,last_name,avatar_path', 'reactions:id,comment_id,user_id,type'])
+            ->oldest()->get()
+            ->map(fn ($c) => $this->fmtComment($c, $uid));
+    }
+
+    public function reactComment(Request $r, Comment $comment)
+    {
+        $r->validate(['type' => 'nullable|in:like,love,care,haha,wow,sad,angry']);
+        $type = $r->input('type', 'like');
+        $uid  = $r->user()->id;
+
+        $existing = CommentReaction::where(['user_id' => $uid, 'comment_id' => $comment->id])->first();
+
+        if ($existing && $existing->type === $type) {
+            $existing->delete();
+            $mine = null;
+        } elseif ($existing) {
+            $existing->update(['type' => $type]);
+            $mine = $type;
+        } else {
+            CommentReaction::create(['user_id' => $uid, 'comment_id' => $comment->id, 'type' => $type]);
+            $mine = $type;
+        }
+
+        $rx = $comment->reactions()->get(['type']);
+        return [
+            'my_reaction' => $mine,
+            'likes_count' => $rx->count(),
+            'reactions'   => $rx->groupBy('type')->map(fn ($g) => $g->count()),
+        ];
     }
 
     public function comment(Request $r, Post $post)
@@ -235,7 +272,7 @@ class PostController extends Controller
         $r->validate(['body' => 'required|string|max:1000']);
         $c = Comment::create(['user_id' => $r->user()->id, 'post_id' => $post->id, 'body' => $r->body]);
         $c->load('user:id,first_name,last_name,avatar_path');
-        return response()->json($this->fmtComment($c), 201);
+        return response()->json($this->fmtComment($c, $r->user()->id), 201);
     }
 
     public function share(Request $r, Post $post)

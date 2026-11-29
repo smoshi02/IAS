@@ -3,6 +3,9 @@ import { createPortal } from 'react-dom';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import { avatarOf, timeAgo } from '../utils/people';
+import ReactionIcon from './ReactionIcons';
+import { IconGrid, IconBell, IconMessenger, IconChevronDown } from './Icons';
+import { CommentReactButton } from './CommentReact';
 import '../styles/postmedia.css';
 
 export const MAX_FILES = 20;
@@ -57,6 +60,54 @@ const IcLike = () => (
   </svg>
 );
 const IcComment = () => <svg {...sv} width="22" height="22"><path d="M18.6 16.2L20.4 20.2L15.4 18.9A8.6 8.6 0 1 1 18.6 16.2Z" /></svg>;
+const IcShare = () => <svg {...sv} width="22" height="22"><path d="M21.2 9.7L14.4 3.6V7C8 7.3 3.4 11.2 2.6 17.8C5.6 13.9 9.6 12.8 14.4 12.9V16.3Z" /></svg>;
+const IcGlobe = () => <svg {...sv} width="12" height="12"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" /></svg>;
+const IcSend = () => <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M2.5 20.5l19-8.5-19-8.5v6.6l13 1.9-13 1.9z" /></svg>;
+
+/* reaction icons + count for a comment, laid out inline (right side of the action row) */
+function CommentReactionBadgeInline({ comment }) {
+  const kinds = Object.keys(comment.reactions || {});
+  if (!comment.likes_count || !kinds.length) return null;
+  return (
+    <span className="pv-cbadge-in">
+      {kinds.slice(0, 3).map((k) => <ReactionIcon key={k} type={k} size={16} />)}
+      {comment.likes_count > 1 && <em>{comment.likes_count}</em>}
+    </span>
+  );
+}
+
+/* the round navbar buttons (menu, messenger, notifications, account) shown at the top of the viewer panel.
+   They mirror the real navbar: badges are read from it, and a click closes the viewer and opens the real one. */
+function ViewerTopBar({ user, onClose }) {
+  const real = (title) => document.querySelector(`.home-nav button[title="${title}"]`);
+  const badge = (title) => {
+    const b = real(title) && real(title).querySelector('.nav-badge');
+    return b ? b.textContent : '';
+  };
+  const open = (title) => {
+    onClose();
+    setTimeout(() => { const b = real(title); if (b) b.click(); }, 60);
+  };
+  const items = [
+    { title: 'Menu', icon: <IconGrid /> },
+    { title: 'Messenger', icon: <IconMessenger /> },
+    { title: 'Notifications', icon: <IconBell /> },
+  ];
+  return (
+    <div className="pv-topbar">
+      {items.map((it) => (
+        <button type="button" key={it.title} className="pv-tb" title={it.title} aria-label={it.title} onClick={() => open(it.title)}>
+          {it.icon}
+          {badge(it.title) && <span className="pv-tb-badge">{badge(it.title)}</span>}
+        </button>
+      ))}
+      <button type="button" className="pv-tb pv-tb-avatar" title="Account" aria-label="Account" onClick={() => open('Account')}>
+        <img src={avatarOf(user, 80)} alt="" />
+        <i className="pv-tb-chev"><IconChevronDown /></i>
+      </button>
+    </div>
+  );
+}
 
 /* ---------- full-screen photo viewer ---------- */
 function PhotoViewer({ post, items, start, onClose, onChange }) {
@@ -69,6 +120,7 @@ function PhotoViewer({ post, items, start, onClose, onChange }) {
     my: post.my_reaction || null,
     likes: post.likes_count || 0,
     comments: post.comments_count || 0,
+    reactions: post.reactions || {},
   });
   const stageRef = useRef(null);
   const inputRef = useRef(null);
@@ -109,8 +161,15 @@ function PhotoViewer({ post, items, start, onClose, onChange }) {
   const toggleLike = async () => {
     try {
       const { data } = await api.post(`/posts/${post.id}/like`, { type: stats.my || 'like' });
-      setStats((s) => ({ ...s, my: data.my_reaction, likes: data.likes_count }));
+      setStats((s) => ({ ...s, my: data.my_reaction, likes: data.likes_count, reactions: data.reactions || {} }));
       if (onChange) onChange({ my_reaction: data.my_reaction, likes_count: data.likes_count, reactions: data.reactions });
+    } catch (e) { /* ignore */ }
+  };
+
+  const reactComment = async (commentId, type = 'like') => {
+    try {
+      const { data } = await api.post(`/comments/${commentId}/react`, { type });
+      setComments((list) => (list || []).map((c) => (c.id === commentId ? { ...c, ...data } : c)));
     } catch (e) { /* ignore */ }
   };
 
@@ -159,64 +218,72 @@ function PhotoViewer({ post, items, start, onClose, onChange }) {
           ? <video key={current.url} className="pv-media" src={current.url} controls autoPlay />
           : <img key={current.url} className="pv-media" src={current.url} alt="" style={{ transform: `scale(${zoom})` }} draggable={false} />}
 
-        {n > 1 && <div className="pv-count">{idx + 1} / {n}</div>}
       </div>
 
       <aside className="pv-side">
-        <div className="pv-from">
-          <span>This {isVideo ? 'video' : 'photo'} is from a post.</span>
-          <button type="button" onClick={onClose}>View post</button>
-        </div>
-
-        <div className="pv-author">
-          <img src={avatarOf(post.user, 80)} alt="" />
-          <div>
-            <b>{post.user.name}</b>
-            <small>{timeAgo(post.created_at)} &middot; Public</small>
+        <ViewerTopBar user={user} onClose={onClose} />
+        <div className="pv-scroll">
+          <div className="pv-author">
+            <img src={avatarOf(post.user, 80)} alt="" />
+            <div>
+              <b>{post.user.name}</b>
+              <small>{timeAgo(post.created_at)} &middot; <IcGlobe /></small>
+            </div>
           </div>
-        </div>
-        {post.body && <p className="pv-body">{post.body}</p>}
+          {post.body && <p className="pv-body">{post.body}</p>}
 
-        <div className="pv-actions">
-          <button type="button" className={stats.my ? 'on' : ''} onClick={toggleLike}>
-            <IcLike /> {stats.likes > 0 && <em>{stats.likes}</em>}
-          </button>
-          <button type="button" onClick={() => inputRef.current && inputRef.current.focus()}>
-            <IcComment /> {stats.comments > 0 && <em>{stats.comments}</em>}
-          </button>
-        </div>
+          <div className="pv-stats">
+            <button type="button" className={stats.my ? 'on' : ''} onClick={toggleLike} title="Like">
+              <IcLike /> <em>{stats.likes > 0 ? stats.likes : ''}</em>
+            </button>
+            <button type="button" onClick={() => inputRef.current && inputRef.current.focus()} title="Comment">
+              <IcComment /> <em>{stats.comments > 0 ? stats.comments : ''}</em>
+            </button>
+            <span className="pv-stat" title="Shares">
+              <IcShare /> <em>{post.shares_count > 0 ? post.shares_count : ''}</em>
+            </span>
+            <span className="pv-rx">
+              {Object.keys(stats.reactions || {}).slice(0, 3).map((k) => <ReactionIcon key={k} type={k} size={20} />)}
+            </span>
+          </div>
 
-        <div className="pv-comments">
-          {comments === null && <div className="pv-empty">Loading comments…</div>}
-          {comments && comments.length === 0 && (
-            <div className="pv-empty">
-              <svg viewBox="0 0 24 24" width="64" height="64" aria-hidden="true">
-                <path fill="#c9ccd1" d="M5 2h9l5 5v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" />
-                <path fill="#1877f2" d="M14 2l5 5h-4a1 1 0 0 1-1-1Z" />
-                <path stroke="#fff" strokeWidth="1.6" strokeLinecap="round" d="M7 12h10M7 15.5h10" />
-              </svg>
-              <b>No comments yet</b>
-              <span>Be the first to comment.</span>
-            </div>
-          )}
-          {(comments || []).map((c) => (
-            <div className="pv-comment" key={c.id}>
-              <img src={avatarOf(c.user, 64)} alt="" />
-              <div className="pv-bubble"><b>{c.user.name}</b><span>{c.body}</span></div>
-            </div>
-          ))}
+          <div className="pv-comments">
+            {comments === null && <div className="pv-empty">Loading comments…</div>}
+            {comments && comments.length === 0 && (
+              <div className="pv-empty">
+                <b>No comments yet</b>
+                <span>Be the first to comment.</span>
+              </div>
+            )}
+            {(comments || []).map((c) => (
+              <div className="pv-comment" key={c.id}>
+                <img src={avatarOf(c.user, 72)} alt="" />
+                <div className="pv-cmain">
+                  <div className="pv-chead"><b>{c.user.name}</b><span>&middot; {timeAgo(c.created_at)}</span></div>
+                  <div className="pv-ctext">{c.body}</div>
+                  <div className="pv-cact">
+                    <CommentReactButton comment={c} onReact={reactComment} icon />
+                    <span className="comment-act">Reply</span>
+                    <span className="pv-cbadge"><CommentReactionBadgeInline comment={c} /></span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="pv-write">
           <img src={avatarOf(user, 64)} alt="" />
-          <input
-            ref={inputRef}
-            placeholder="Write a comment…"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') send(); }}
-          />
-          <button type="button" disabled={!draft.trim()} onClick={send}>Send</button>
+          <div className="pv-box">
+            <input
+              ref={inputRef}
+              placeholder="Write a comment…"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') send(); }}
+            />
+            <button type="button" className="pv-send" aria-label="Send" disabled={!draft.trim()} onClick={send}><IcSend /></button>
+          </div>
         </div>
       </aside>
     </div>,

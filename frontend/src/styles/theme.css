@@ -1,0 +1,125 @@
+/* "Display & accessibility" panel in the account menu + compact mode */
+.dm-head { display: flex; align-items: center; gap: 10px; padding: 8px 8px 4px; }
+.dm-head h3 { margin: 0; font-size: 22px; font-weight: 700; color: #050505; }
+.dm-back {
+  width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; color: #65676b; flex: none;
+}
+.dm-back:hover { background: #f2f2f2; }
+.dm-sec { display: flex; gap: 12px; padding: 8px; }
+.dm-ico {
+  width: 36px; height: 36px; border-radius: 50%; background: #e4e6eb; color: #050505; flex: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.dm-sec b { display: block; font-size: 17px; font-weight: 600; color: #050505; }
+.dm-sec small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.3; color: #65676b; }
+.dm-opts { padding: 0 8px; }
+.dm-opt {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+  padding: 10px 8px; border: 0; border-radius: 8px; background: none; cursor: pointer; text-align: left;
+  font: inherit; color: #050505;
+}
+.dm-opt:hover { background: #f2f2f2; }
+.dm-opt .dm-t b { display: block; font-size: 15px; font-weight: 600; }
+.dm-opt .dm-t small { display: block; margin-top: 2px; font-size: 13px; color: #65676b; font-weight: 400; }
+.dm-radio {
+  width: 20px; height: 20px; border-radius: 50%; border: 2px solid #65676b; box-sizing: border-box; flex: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.dm-opt.on .dm-radio { border-color: #0866ff; }
+.dm-opt.on .dm-radio::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #0866ff; }
+
+html[data-theme="dark"] .dm-head h3, html[data-theme="dark"] .dm-sec b, html[data-theme="dark"] .dm-opt { color: #e4e6eb; }
+html[data-theme="dark"] .dm-back { color: #b0b3b8; }
+html[data-theme="dark"] .dm-back:hover, html[data-theme="dark"] .dm-opt:hover { background: #3a3b3c; }
+html[data-theme="dark"] .dm-ico { background: #3a3b3c; color: #e4e6eb; }
+html[data-theme="dark"] .dm-sec small, html[data-theme="dark"] .dm-opt .dm-t small { color: #b0b3b8; }
+html[data-theme="dark"] .dm-radio { border-color: #b0b3b8; }
+html[data-theme="dark"] .dm-opt.on .dm-radio { border-color: #2d88ff; }
+html[data-theme="dark"] .dm-opt.on .dm-radio::after { background: #2d88ff; }
+
+/* compact mode: everything on the signed-in pages a little smaller */
+html[data-compact="on"] .home-page, html[data-compact="on"] .sr-page { zoom: 0.9; }
+
+/* Create story tile: your photo on top, label panel below, blue + straddling the seam */
+.home-page .story-tile.add { overflow: hidden; justify-content: flex-end; padding-bottom: 10px; }
+.home-page .story-tile.add .add-photo {
+  position: absolute; top: 0; left: 0; width: 100%; height: 72%; object-fit: cover; display: block;
+}
+.home-page .story-tile.add svg {
+  position: absolute; top: calc(72% - 24px); left: 50%; transform: translateX(-50%);
+  width: 48px; height: 48px; padding: 10px; stroke-width: 2.6;
+  margin: 0; box-sizing: border-box; z-index: 2;
+}
+.home-page .story-tile.add span { position: relative; z-index: 2; }
+
+/* shared post card: photos on top, then author + time, then the text clamped to 2 lines */
+.shared-card {
+  --sc-bg: #fff;
+  background: var(--sc-bg); border: 1px solid #ced0d4; border-radius: 12px; overflow: hidden; margin: 10px 0 4px;
+}
+.shared-card .pm-grid, .shared-card .pm-solo-video { margin: 0; width: 100%; }
+.shared-meta { display: flex; align-items: center; gap: 10px; padding: 14px 12px 0 16px; }
+.shared-meta img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex: none; margin: 0; }
+.shared-meta b { display: block; font-size: 14px; font-weight: 600; line-height: 1.25; color: #050505; }
+.shared-meta small { display: flex; align-items: center; gap: 4px; font-size: 12.5px; line-height: 1.3; color: #65676b; }
+.shared-body {
+  position: relative; margin: 10px 12px 14px; font-size: 15px; line-height: 1.33; color: #050505;
+  white-space: pre-wrap; word-break: break-word;
+}
+.shared-body.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.shared-more {
+  position: absolute; right: 0; bottom: 0; border: 0; padding: 0 0 0 22px; font: inherit; font-weight: 600;
+  color: #050505; cursor: pointer; background: linear-gradient(to right, transparent, var(--sc-bg) 18px);
+}
+.shared-more:hover { text-decoration: underline; }
+html[data-theme="dark"] .shared-card { --sc-bg: #242526; border-color: #3e4042; }
+html[data-theme="dark"] .shared-meta b, html[data-theme="dark"] .shared-body, html[data-theme="dark"] .shared-more { color: #e4e6eb; }
+html[data-theme="dark"] .shared-meta small { color: #b0b3b8; }
+
+/* shared card in the Home feed: inset to line up with the post header/text (Profile cards already have their own padding) */
+.home-page .post-card .shared-card { margin: 12px 16px 12px; }
+/* no text under the poster row -> keep breathing room above the card's bottom border */
+.shared-meta:last-child { padding-bottom: 14px; }
+.shared-card .shared-meta img { width: 34px; height: 34px; }
+.shared-card .shared-meta b { font-size: 14px; }
+.shared-card .shared-meta small { font-size: 12.5px; }
+
+/* ================= animated reactions ================= */
+/* the bar springs up and each emoji pops in one after another */
+@keyframes rx-bar-in { from { opacity: 0; transform: translateY(12px) scale(.88); } }
+@keyframes rx-pop-in { from { opacity: 0; transform: translateY(18px) scale(.25); } 60% { transform: translateY(-4px) scale(1.15); } }
+.react-wrap:hover .react-picker { animation: rx-bar-in .22s ease-out backwards; transform-origin: 20% 100%; }
+.react-wrap:hover .react-picker button { animation: rx-pop-in .42s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.react-picker button:nth-child(1) { animation-delay: .02s; }
+.react-picker button:nth-child(2) { animation-delay: .07s; }
+.react-picker button:nth-child(3) { animation-delay: .12s; }
+.react-picker button:nth-child(4) { animation-delay: .17s; }
+.react-picker button:nth-child(5) { animation-delay: .22s; }
+.react-picker button:nth-child(6) { animation-delay: .27s; }
+.react-picker button:nth-child(7) { animation-delay: .32s; }
+
+/* each emoji then keeps moving in its own way while the bar is open */
+@keyframes rx-like  { 0%, 100% { transform: rotate(0) scale(1); } 25% { transform: rotate(-16deg) scale(1.08); } 50% { transform: rotate(6deg) translateY(-3px) scale(1.12); } 75% { transform: rotate(-5deg) scale(1.03); } }
+@keyframes rx-love  { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.2); } 28% { transform: scale(.96); } 42% { transform: scale(1.15); } 60% { transform: scale(1); } }
+@keyframes rx-care  { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(.92, 1.07) rotate(-7deg); } 60% { transform: scale(1.07, .93) rotate(7deg); } }
+@keyframes rx-haha  { 0%, 100% { transform: translateY(0) rotate(0); } 20% { transform: translateY(-5px) rotate(-9deg); } 40% { transform: translateY(0) rotate(9deg); } 60% { transform: translateY(-5px) rotate(-7deg); } 80% { transform: translateY(0) rotate(7deg); } }
+@keyframes rx-wow   { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.14, 1.22) translateY(-3px); } 55% { transform: scale(.97, .95); } 75% { transform: scale(1.05, 1.08); } }
+@keyframes rx-sad   { 0%, 100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(4px) rotate(-6deg) scale(.97); } 70% { transform: translateY(2px) rotate(5deg) scale(.98); } }
+@keyframes rx-angry { 0%, 100% { transform: translateX(0) rotate(0); filter: none; } 15% { transform: translateX(-3px) rotate(-5deg); } 30% { transform: translateX(3px) rotate(5deg); filter: saturate(1.5) brightness(.93); } 45% { transform: translateX(-3px) rotate(-4deg); } 60% { transform: translateX(3px) rotate(4deg); filter: saturate(1.5) brightness(.93); } 78% { transform: translateX(0) rotate(0); } }
+.react-picker .rx-like  { animation: rx-like  1.8s ease-in-out .5s infinite; }
+.react-picker .rx-love  { animation: rx-love  1.5s ease-in-out .55s infinite; }
+.react-picker .rx-care  { animation: rx-care  1.9s ease-in-out .6s infinite; }
+.react-picker .rx-haha  { animation: rx-haha  1.4s ease-in-out .65s infinite; }
+.react-picker .rx-wow   { animation: rx-wow   1.7s ease-in-out .7s infinite; }
+.react-picker .rx-sad   { animation: rx-sad   2.1s ease-in-out .75s infinite; }
+.react-picker .rx-angry { animation: rx-angry 1.3s ease-in-out .8s infinite; }
+
+/* the icon that lands on the Like button after you pick one */
+@keyframes rx-select { 0% { transform: scale(.2) rotate(-25deg); opacity: 0; } 55% { transform: scale(1.45) rotate(8deg); opacity: 1; } 78% { transform: scale(.9) rotate(-3deg); } 100% { transform: scale(1) rotate(0); } }
+.pb-btn.rx-selected .rx-icon, .comment-act.rx-selected .rx-icon { animation: rx-select .55s cubic-bezier(.2, 1.3, .4, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .react-picker .rx-icon, .react-wrap:hover .react-picker, .react-wrap:hover .react-picker button,
+  .pb-btn.rx-selected .rx-icon, .comment-act.rx-selected .rx-icon { animation: none !important; }
+}

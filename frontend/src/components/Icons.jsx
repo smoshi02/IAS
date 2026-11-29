@@ -111,7 +111,7 @@ export const IconGrid = (p) => (
 export const IconMessenger = (p) => (
   <svg viewBox="0 0 24 24" width={20} height={20} {...p}>
     <path d="M12 2C6.5 2 2 6.2 2 11.4c0 2.9 1.4 5.5 3.7 7.2V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.5 0 10-4.2 10-9.5S17.5 2 12 2z" fill="currentColor" />
-    <path d="M6.3 14l4-4.2 2.5 2.4 4.9-2.8" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    <path d="M6.3 14l4-4.2 2.5 2.4 4.9-2.8" stroke="var(--msgr-bolt, #fff)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" fill="none" />
   </svg>
 );
 export const IconChevronDown = (p) => (
@@ -120,4 +120,3 @@ export const IconChevronDown = (p) => (
 export const IconSend = (p) => (
   <svg viewBox="0 0 24 24" width={20} height={20} fill="currentColor" {...p}><path d="M2.5 20.5l19-8.5-19-8.5v6.6l13 1.9-13 1.9z" /></svg>
 );
-

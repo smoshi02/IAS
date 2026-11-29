@@ -6,6 +6,7 @@ import {
   IconLogoMark, IconSearch, IconLogout, IconGrid, IconMessenger, IconChevronDown,
 } from './Icons';
 import NavMenu from './NavMenu';
+import { useTheme } from '../context/ThemeContext';
 import NotificationBell from './NotificationBell';
 import { ChatsPanel } from './Messenger';
 import { avatarOf } from '../utils/people';
@@ -221,6 +222,88 @@ function SearchBox({ query, onQuery, onSearch, navigate }) {
  *  onOpenChat(peer)     - a conversation was picked in the Messenger menu
  *  onLogo / onLogout    - logo click and "Log out"
  */
+const DmMoon = () => (<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20.7 14.6A8.6 8.6 0 0 1 9.4 3.3a.6.6 0 0 0-.8-.7A9.8 9.8 0 1 0 21.4 15.4a.6.6 0 0 0-.7-.8Z" /></svg>);
+const DmCompact = () => (<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>);
+const DmBack = () => (<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>);
+const DmChevron = () => (<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg>);
+
+function DmOption({ label, hint, on, onClick }) {
+  return (
+    <button type="button" className={`dm-opt${on ? ' on' : ''}`} onClick={onClick}>
+      <span className="dm-t"><b>{label}</b>{hint && <small>{hint}</small>}</span>
+      <span className="dm-radio" />
+    </button>
+  );
+}
+
+/* account dropdown: main list, with a "Display & accessibility" sub-panel (dark mode, compact mode) */
+function AccountMenu({ user, name, close, onProfile, onLogout }) {
+  const theme = useTheme();
+  const [view, setView] = useState('main');
+
+  if (view === 'display') {
+    return (
+      <div className="menu-list">
+        <div className="dm-head">
+          <button type="button" className="dm-back" aria-label="Back" onClick={() => setView('main')}><DmBack /></button>
+          <h3>Display &amp; accessibility</h3>
+        </div>
+
+        <div className="dm-sec">
+          <span className="dm-ico"><DmMoon /></span>
+          <div>
+            <b>Dark mode</b>
+            <small>Adjust the appearance of the site to reduce glare and give your eyes a break.</small>
+          </div>
+        </div>
+        <div className="dm-opts">
+          <DmOption label="Off" on={theme.mode === 'off'} onClick={() => theme.setMode('off')} />
+          <DmOption label="On" on={theme.mode === 'on'} onClick={() => theme.setMode('on')} />
+          <DmOption
+            label="Automatic"
+            hint="We'll automatically adjust the display based on your device's system settings."
+            on={theme.mode === 'auto'}
+            onClick={() => theme.setMode('auto')}
+          />
+        </div>
+
+        <div className="dm-sec">
+          <span className="dm-ico"><DmCompact /></span>
+          <div>
+            <b>Compact mode</b>
+            <small>Make your font size smaller so more content can fit on the screen.</small>
+          </div>
+        </div>
+        <div className="dm-opts">
+          <DmOption label="Off" on={theme.compact === 'off'} onClick={() => theme.setCompact('off')} />
+          <DmOption label="On" on={theme.compact === 'on'} onClick={() => theme.setCompact('on')} />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="menu-list">
+      <div className="menu-row profile" onClick={() => { close(); onProfile(); }}>
+        <img src={avatarOf(user)} alt="" />
+        <div>
+          <b>{name}</b>
+          <small>See your profile</small>
+        </div>
+      </div>
+      <div className="menu-row" onClick={() => setView('display')}>
+        <span className="menu-ico"><DmMoon /></span>
+        <span style={{ flex: 1 }}>Display &amp; accessibility</span>
+        <DmChevron />
+      </div>
+      <div className="menu-row" onClick={() => { close(); onLogout(); }}>
+        <span className="menu-ico"><IconLogout /></span>
+        Log out
+      </div>
+    </div>
+  );
+}
+
 export default function TopNav({
   section = '', onSection, query = '', onQuery, onSearch,
   notifs, chats, onOpenChat, onLogo, onLogout, navigate,
@@ -308,19 +391,13 @@ export default function TopNav({
           )}
         >
           {(close) => (
-            <div className="menu-list">
-              <div className="menu-row profile" onClick={() => { close(); navigate('/profile'); }}>
-                <img src={avatarOf(user)} alt="" />
-                <div>
-                  <b>{userFullName}</b>
-                  <small>See your profile</small>
-                </div>
-              </div>
-              <div className="menu-row" onClick={() => { close(); onLogout(); }}>
-                <span className="menu-ico"><IconLogout /></span>
-                Log out
-              </div>
-            </div>
+            <AccountMenu
+              user={user}
+              name={userFullName}
+              close={close}
+              onProfile={() => navigate('/profile')}
+              onLogout={onLogout}
+            />
           )}
         </NavMenu>
       </div>

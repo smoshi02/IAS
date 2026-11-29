@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { RequireUser, RequireAdmin } from './components/ProtectedRoute';
 
 import Consent from './pages/Consent';
@@ -22,6 +23,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <ThemeProvider>
         <Routes>
           {/* Participants always land on the consent/disclosure screen first */}
           <Route path="/" element={<Consent />} />
@@ -48,6 +50,7 @@ export default function App() {
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </ThemeProvider>
       </BrowserRouter>
     </AuthProvider>
   );

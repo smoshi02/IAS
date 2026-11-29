@@ -87,6 +87,9 @@ const FOOTER = {
   regions: ['Argentina', 'Singapore', 'Indonesia', 'Thailand', 'Malaysia', 'Vietnam', 'Philippines', 'Brazil', 'México', 'Taiwan'],
 };
 
+/* Invented placeholder "logos" for the footer payment / logistics tiles (no real brands). */
+const TILE_COLORS = ['#ee4d2d', '#e5484d', '#f59e0b', '#2f6bff', '#0f9d58', '#7a3fe4', '#d6336c', '#0b7285', '#495057'];
+
 /* Decorative QR-style placeholder (NOT a scannable code). */
 function QrPlaceholder() {
   const n = 25;
@@ -403,12 +406,21 @@ export default function AdLanding() {
           </div>
           <div>
             <h4>PAYMENT</h4>
-            <div className="shop-chips">
-              {FOOTER.payment.map((l) => (<button type="button" key={l} onClick={openAnotherTab}>{l}</button>))}
+            <div className="shop-logos">
+              {FOOTER.payment.map((l, i) => (
+                <button type="button" key={l} className="shop-logo-tile" onClick={openAnotherTab}>
+                  <i style={{ background: TILE_COLORS[i % TILE_COLORS.length] }} />
+                  <span style={{ color: TILE_COLORS[i % TILE_COLORS.length] }}>{l}</span>
+                </button>
+              ))}
             </div>
             <h4 className="shop-footer-sub">LOGISTICS</h4>
-            <div className="shop-chips">
-              {FOOTER.logistics.map((l) => (<button type="button" key={l} onClick={openAnotherTab}>{l}</button>))}
+            <div className="shop-logos is-logistics">
+              {FOOTER.logistics.map((l, i) => (
+                <button type="button" key={l} className="shop-logo-tile" onClick={openAnotherTab}>
+                  <span style={{ color: TILE_COLORS[(i + 3) % TILE_COLORS.length] }}>{l}</span>
+                </button>
+              ))}
             </div>
           </div>
           <div>

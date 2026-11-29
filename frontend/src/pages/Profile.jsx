@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import TopNav from '../components/TopNav';
+import SharedPost from '../components/SharedPost';
 import PostMedia, { makeItems, revokeItems, MAX_FILES } from '../components/PostMedia';
 import CreatePostModal from '../components/CreatePostModal';
 import useNotifications from '../hooks/useNotifications';
@@ -115,13 +116,7 @@ function ProfilePost({ post, onChange }) {
       </div>
       {post.body && <p className="pf-post-body">{post.body}</p>}
       <PostMedia post={post} bleed onChange={onChange} />
-      {post.shared && (
-        <div className="pf-shared">
-          <b>{post.shared.user.name}</b>
-          {post.shared.body && <p>{post.shared.body}</p>}
-          <PostMedia post={post.shared} />
-        </div>
-      )}
+      {post.shared && <SharedPost post={post.shared} />}
       <div className="pf-post-stats">
         <span>{post.likes_count} reaction{post.likes_count === 1 ? '' : 's'}</span>
         <span>{post.comments_count} comment{post.comments_count === 1 ? '' : 's'}</span>
@@ -416,8 +411,8 @@ export default function Profile() {
     setCpOpen(true);
   };
   const openComposerWith = (accept) => {
+    if (accept) { openPicker(accept); return; } // photo/video: the pop-up opens once files are picked
     setCpOpen(true);
-    if (accept) openPicker(accept);
   };
   const pickProfileFiles = (e) => {
     const files = Array.from(e.target.files || []);
@@ -427,6 +422,7 @@ export default function Profile() {
     setPostErr(files.length > room ? `You can attach up to ${MAX_FILES} photos/videos per post.` : '');
     const add = makeItems(files.slice(0, Math.max(0, room)));
     setCItems((prev) => [...prev, ...add]);
+    setCpOpen(true);
   };
   const removeProfileFile = (i) => {
     const gone = cItems[i];

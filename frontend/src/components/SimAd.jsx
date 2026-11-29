@@ -68,7 +68,7 @@ export default function SimAd({ variant = 'default' }) {
       type="button"
       className={`sim-ad sim-ad-${variant}`}
       onClick={() => window.open('/sim/ad-landing', '_blank', 'noopener,noreferrer')}
-      aria-label="Sponsored: claim your 1,000 peso Shoppa voucher"
+      aria-label="Sponsored: claim your 1,000 peso Shopee voucher"
     >
       <span className="sim-ad-spark sim-ad-spark-1" aria-hidden="true" />
       <span className="sim-ad-spark sim-ad-spark-2" aria-hidden="true" />
@@ -86,7 +86,7 @@ export default function SimAd({ variant = 'default' }) {
           <span className="sim-ad-sponsored">Sponsored</span>
         </span>
 
-        <span className="sim-ad-headline">You've unlocked a ₱1,000 Shoppa voucher!</span>
+        <span className="sim-ad-headline">You've unlocked a ₱1,000 Shoee voucher!</span>
 
         <span className="sim-ad-bottom">
           <span className="sim-ad-timer">

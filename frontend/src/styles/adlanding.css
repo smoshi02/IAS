@@ -434,73 +434,71 @@
 
 /* ---------- Footer ---------- */
 .shop-footer {
-  background: #fbfbfb;
+  background: #fff;
   border-top: 4px solid #ee4d2d;
-  padding: 56px 0 24px;
+  padding: 52px 0 24px;
   margin-bottom: -80px;
 }
 .shop-footer-cols {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 24px;
-  max-width: 1280px;
+  gap: 0;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 0 24px 40px;
+  padding: 0 0 34px;
   border-bottom: 1px solid #e5e5e5;
 }
-.shop-footer h4 { margin: 0 0 20px; font-size: 14px; font-weight: 700; color: #222; }
-.shop-footer .shop-footer-sub { margin-top: 28px; }
+.shop-footer h4 {
+  margin: 0 0 22px; font-size: 12px; font-weight: 700; color: #000; text-transform: uppercase; letter-spacing: 0;
+}
+.shop-footer .shop-footer-sub { margin-top: 30px; }
 .shop-footer ul { list-style: none; margin: 0; padding: 0; }
-.shop-footer li { margin-bottom: 11px; }
+.shop-footer li { margin-bottom: 12px; line-height: 14px; }
 .shop-footer li button,
 .shop-social-link {
   background: none; border: none; padding: 0;
-  font: inherit; font-size: 14px; color: #444; cursor: pointer; text-align: left;
+  font: inherit; font-size: 12.5px; line-height: 14px; color: rgba(0, 0, 0, 0.65); cursor: pointer; text-align: left;
 }
 .shop-footer li button:hover { color: #ee4d2d; }
-.shop-footer li button.is-accent { color: #ee4d2d; }
+.shop-footer li button.is-accent { color: rgba(0, 0, 0, 0.65); }
 
-.shop-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 10px; max-width: 280px; }
-.shop-chips button {
-  background: #fff;
-  border: none;
-  border-radius: 3px;
-  box-shadow: 0 1px 3.5px rgba(0, 0, 0, 0.15);
-  height: 40px;
-  padding: 0 4px;
-  font: inherit;
-  font-size: 11px;
-  font-weight: 700;
-  color: #555;
-  cursor: pointer;
+/* payment / logistics logo tiles: 3 per row, white cards with a soft shadow */
+.shop-logos { display: grid; grid-template-columns: repeat(3, 60px); gap: 8px; }
+.shop-logo-tile {
+  display: flex; align-items: center; justify-content: center; gap: 3px;
+  width: 60px; height: 32px; padding: 0 3px; box-sizing: border-box;
+  background: #fff; border: none; border-radius: 2px;
+  box-shadow: 0 1px 3.5px rgba(0, 0, 0, 0.18);
+  font: inherit; cursor: pointer; overflow: hidden;
 }
-.shop-chips button:hover { color: #ee4d2d; }
+.shop-logo-tile i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+.shop-logo-tile span { font-size: 9px; font-weight: 800; line-height: 1.05; letter-spacing: -0.2px; text-align: center; }
+.shop-logos.is-logistics .shop-logo-tile span { font-style: italic; font-size: 9.5px; }
+.shop-logo-tile:hover { box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28); }
 
-.shop-social-link { display: inline-flex; align-items: center; gap: 10px; }
+.shop-social-link { display: inline-flex; align-items: center; gap: 8px; }
+.shop-footer li:has(.shop-social-link) { margin-bottom: 14px; }
 .shop-social-dot {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 20px; height: 20px;
-  background: #333; color: #fff;
-  border-radius: 5px;
-  font-size: 11px; font-weight: 700;
+  width: 16px; height: 16px;
+  background: #3a3a3a; color: #fff;
+  border-radius: 4px;
+  font-size: 10px; font-weight: 700;
 }
 
-.shop-app { display: flex; gap: 14px; align-items: flex-start; }
+.shop-app { display: flex; gap: 12px; align-items: flex-start; }
 .shop-qr {
-  width: 124px; height: 124px;
-  padding: 10px;
-  background: #fff;
-  border: none;
-  box-shadow: 0 1px 3.5px rgba(0, 0, 0, 0.15);
+  width: 88px; height: 88px; padding: 7px; box-sizing: border-box;
+  background: #fff; border: none;
+  box-shadow: 0 1px 3.5px rgba(0, 0, 0, 0.18);
   cursor: pointer;
 }
 .shop-app-stores { display: flex; flex-direction: column; gap: 8px; }
 .shop-app-stores button {
-  width: 108px; height: 36px;
-  background: #fff;
-  border: none;
-  box-shadow: 0 1px 3.5px rgba(0, 0, 0, 0.15);
-  font: inherit; font-size: 12px; font-weight: 600; color: #333;
+  width: 76px; height: 28px;
+  background: #fff; border: none;
+  box-shadow: 0 1px 3.5px rgba(0, 0, 0, 0.18);
+  font: inherit; font-size: 10px; font-weight: 500; color: #222;
   cursor: pointer;
 }
 
@@ -510,19 +508,19 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  max-width: 1280px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 32px 24px 0;
-  font-size: 16px;
-  color: #777;
+  padding: 36px 0 0;
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.54);
 }
 .shop-regions { display: flex; flex-wrap: wrap; align-items: center; }
 .shop-regions button {
-  background: none; border: none; border-left: 1px solid #ccc;
-  padding: 0 8px; margin-left: 8px;
-  font: inherit; color: #777; cursor: pointer;
+  background: none; border: none; border-left: 1px solid #d8d8d8;
+  padding: 0 5px 0 6px; margin-left: 5px;
+  font: inherit; color: rgba(0, 0, 0, 0.54); cursor: pointer;
 }
-.shop-regions button:first-of-type { border-left: none; }
+.shop-regions button:first-of-type { border-left: none; margin-left: 4px; }
 .shop-regions button:hover { color: #ee4d2d; }
 
 @media (max-width: 1100px) {

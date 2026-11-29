@@ -8,7 +8,7 @@ import React from 'react';
 export default function ReactionIcon({ type, size = 24 }) {
   return (
     <img
-      className="rx-icon"
+      className={`rx-icon rx-${type}`}
       src={`${process.env.PUBLIC_URL || ''}/reactions/${type}.png`}
       width={size}
       height={size}

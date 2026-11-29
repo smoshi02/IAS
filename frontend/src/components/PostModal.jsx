@@ -4,6 +4,7 @@ import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import { avatarOf, timeAgo } from '../utils/people';
 import PostMedia from './PostMedia';
+import { CommentReactButton, CommentReactionBadge } from './CommentReact';
 import '../styles/postmodal.css';
 
 const IcClose = () => (
@@ -58,6 +59,13 @@ export default function PostModal({ postId, onClose }) {
     } catch (e) { /* ignore */ } finally {
       setBusy(false);
     }
+  };
+
+  const reactComment = async (commentId, type = 'like') => {
+    try {
+      const { data } = await api.post(`/comments/${commentId}/react`, { type });
+      setComments((list) => list.map((c) => (c.id === commentId ? { ...c, ...data } : c)));
+    } catch (e) { /* ignore */ }
   };
 
   const firstName = post ? post.user.name : '';
@@ -115,8 +123,14 @@ export default function PostModal({ postId, onClose }) {
                   <div className="pmd-comment" key={c.id}>
                     <img src={avatarOf(c.user, 64)} alt="" />
                     <div>
-                      <div className="pmd-bubble"><b>{c.user.name}</b><span>{c.body}</span></div>
-                      <small>{timeAgo(c.created_at)}</small>
+                      <div className={`comment-bubble-wrap${c.likes_count > 0 ? ' has-badge' : ''}`}>
+                        <div className="pmd-bubble"><b>{c.user.name}</b><span>{c.body}</span></div>
+                        <CommentReactionBadge comment={c} />
+                      </div>
+                      <div className="comment-meta">
+                        <span>{timeAgo(c.created_at)}</span>
+                        <CommentReactButton comment={c} onReact={reactComment} />
+                      </div>
                     </div>
                   </div>
                 ))}

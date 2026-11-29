@@ -6,7 +6,9 @@ import { IconImage } from '../components/Icons';
 import SimAd from '../components/SimAd';
 import Stories from '../components/Stories';
 import ReactionIcon from '../components/ReactionIcons';
+import { CommentReactButton, CommentReactionBadge } from '../components/CommentReact';
 import PostMenu from '../components/PostMenu';
+import SharedPost from '../components/SharedPost';
 import PostMedia, { makeItems, revokeItems, MAX_FILES } from '../components/PostMedia';
 import CreatePostModal from '../components/CreatePostModal';
 import ShareModal from '../components/ShareModal';
@@ -123,21 +125,23 @@ const IconForward = () => (
 
 function ReactionButton({ post, onReact }) {
   const mine = reactionOf(post.my_reaction);
+  const [pop, setPop] = useState(false); // only animate the chosen icon after the user reacts (not on page load)
+  const choose = (type) => { setPop(true); onReact(post.id, type); };
   return (
     <div className="react-wrap">
       <div className="react-picker">
         {REACTIONS.map((r) => (
-          <button type="button" key={r.key} title={r.label} onClick={() => onReact(post.id, r.key)}>
+          <button type="button" key={r.key} title={r.label} onClick={() => choose(r.key)}>
             <ReactionIcon type={r.key} size={42} />
           </button>
         ))}
       </div>
       <span
-        className="pb-btn"
-        onClick={() => onReact(post.id, post.my_reaction || 'like')}
+        className={`pb-btn${pop ? ' rx-selected' : ''}`}
+        onClick={() => choose(post.my_reaction || 'like')}
         title={mine ? mine.label : 'Like'}
       >
-        {mine ? <ReactionIcon type={mine.key} size={26} /> : <IconLikeO />}
+        {mine ? <ReactionIcon key={mine.key} type={mine.key} size={26} /> : <IconLikeO />}
         {post.likes_count > 0 && <em>{post.likes_count}</em>}
       </span>
     </div>
@@ -265,6 +269,17 @@ export default function Home() {
     } catch (e) { /* ignore */ }
   };
 
+  const reactComment = async (postId, commentId, type = 'like') => {
+    holdSync();
+    try {
+      const { data } = await api.post(`/comments/${commentId}/react`, { type });
+      setCommentsMap((prev) => ({
+        ...prev,
+        [postId]: (prev[postId] || []).map((c) => (c.id === commentId ? { ...c, ...data } : c)),
+      }));
+    } catch (e) { /* ignore */ }
+  };
+
   const toggleComments = async (id) => {
     const willOpen = !openComments[id];
     setOpenComments((prev) => ({ ...prev, [id]: willOpen }));
@@ -380,6 +395,7 @@ export default function Home() {
     setPostError(files.length > room ? `You can attach up to ${MAX_FILES} photos/videos per post.` : '');
     const add = makeItems(files.slice(0, Math.max(0, room)));
     setComposerItems((prev) => [...prev, ...add]);
+    setComposerOpen(true);
   };
 
   const openPicker = (accept) => {
@@ -390,8 +406,8 @@ export default function Home() {
 
   // the bar on the feed only launches the pop-up; photo/video buttons also open the file picker
   const openComposer = (accept) => {
+    if (accept) { openPicker(accept); return; } // photo/video: the pop-up opens once files are picked
     setComposerOpen(true);
-    if (accept) openPicker(accept);
   };
 
   // open a chat window (max 2 docked at once)
@@ -540,19 +556,7 @@ export default function Home() {
               </div>
               {post.body && <p className="post-text">{post.body}</p>}
               <PostMedia post={post} onChange={(patch) => updatePost(post.id, patch)} />
-              {post.shared && (
-                <div className="shared-post">
-                  <div className="post-header">
-                    <img className="avatar" src={avatarOf(post.shared.user)} alt={post.shared.user.name} />
-                    <div>
-                      <div className="post-author">{post.shared.user.name}</div>
-                      <div className="post-time">{timeAgo(post.shared.created_at)}</div>
-                    </div>
-                  </div>
-                  {post.shared.body && <p className="post-text">{post.shared.body}</p>}
-                  <PostMedia post={post.shared} />
-                </div>
-              )}
+              {post.shared && <SharedPost post={post.shared} />}
 
               <div className="post-bar">
                 <div className="pb-left">
@@ -577,9 +581,26 @@ export default function Home() {
               {openComments[post.id] && (
                 <div className="comment-section">
                   {(commentsMap[post.id] || []).map((c) => (
-                    <div className="comment-bubble" key={c.id}><strong>{c.user.name}</strong> {c.body}</div>
+                    <div className="comment-row" key={c.id}>
+                      <img className="comment-avatar" src={avatarOf(c.user, 64)} alt={c.user.name} />
+                      <div className="comment-main">
+                        <div className={`comment-bubble-wrap${c.likes_count > 0 ? ' has-badge' : ''}`}>
+                          <div className="comment-bubble">
+                            <strong>{c.user.name}</strong>
+                            <span>{c.body}</span>
+                          </div>
+                          <CommentReactionBadge comment={c} />
+                        </div>
+                        <div className="comment-meta">
+                          <span>{timeAgo(c.created_at)}</span>
+                          <CommentReactButton comment={c} onReact={(cid, t) => reactComment(post.id, cid, t)} />
+                          <span className="comment-act">Reply</span>
+                        </div>
+                      </div>
+                    </div>
                   ))}
                   <div className="comment-input-row">
+                    <img className="comment-avatar" src={avatarOf(user, 64)} alt="" />
                     <input
                       placeholder="Write a comment..."
                       value={commentDraft[post.id] || ''}

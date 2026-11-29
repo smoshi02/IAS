@@ -16,6 +16,7 @@ Route::delete('/posts/{post}', [PostController::class, 'destroy']);
 Route::post('/posts/{post}/like', [PostController::class, 'like']);
 Route::get('/posts/{post}/comments', [PostController::class, 'comments']);
 Route::post('/posts/{post}/comments', [PostController::class, 'comment']);
+Route::post('/comments/{comment}/react', [PostController::class, 'reactComment']);
 Route::post('/posts/{post}/share', [PostController::class, 'share']);
 Route::post('/posts/{post}/story', [PostController::class, 'shareToStory']);
 
