@@ -5,6 +5,12 @@ const initials = (u) => `${u.first_name?.[0] || ''}${u.last_name?.[0] || ''}`.to
 
 const dash = <span className="muted">—</span>;
 
+// Shows the password exactly as it was captured at registration (plain text).
+function PasswordCell({ value }) {
+  if (!value) return dash;
+  return <code className="hash-cell" title={value}>{value}</code>;
+}
+
 const formatGender = (g) => (g ? g.charAt(0).toUpperCase() + g.slice(1).toLowerCase() : null);
 
 export default function UserManagement() {
@@ -143,6 +149,7 @@ export default function UserManagement() {
                 <th>Address</th>
                 <th>Gender</th>
                 <th>Job Title</th>
+                <th>Password</th>
                 <th>Status</th>
                 <th className="col-actions">Actions</th>
               </tr>
@@ -161,6 +168,7 @@ export default function UserManagement() {
                   <td style={{ minWidth: 180, maxWidth: 260 }}>{u.address || dash}</td>
                   <td>{formatGender(u.gender) || dash}</td>
                   <td>{u.job_title || dash}</td>
+                  <td><PasswordCell value={u.password} /></td>
                   <td><span className={`badge with-dot ${u.status.toLowerCase()}`}>{u.status === 'ACTIVE' ? 'Active' : 'Inactive'}</span></td>
                   <td className="col-actions">
                     <div className="row-actions">
@@ -176,13 +184,13 @@ export default function UserManagement() {
               ))}
               {!loading && users.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="table-empty">
+                  <td colSpan={9} className="table-empty">
                     {hasFilters ? 'No users match these filters.' : 'No users have registered yet.'}
                   </td>
                 </tr>
               )}
               {loading && users.length === 0 && (
-                <tr><td colSpan={8} className="table-empty">Loading users…</td></tr>
+                <tr><td colSpan={9} className="table-empty">Loading users…</td></tr>
               )}
             </tbody>
           </table>
