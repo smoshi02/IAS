@@ -38,6 +38,9 @@ class UserManagementController extends Controller
     public function exportExcel(Request $request)
     {
         $users = $this->filtered($request)->orderByDesc('created_at')->get();
+        // Password is hidden by default on the model - surface it here too,
+        // same intentional admin-monitoring exception as the index() listing.
+        $users->each->makeVisible('password');
 
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
@@ -45,7 +48,7 @@ class UserManagementController extends Controller
         $sheet->setShowGridlines(false);
 
         // Title banner
-        $sheet->mergeCells('A1:F1');
+        $sheet->mergeCells('A1:G1');
         $sheet->setCellValue('A1', 'Phishbook Users');
         $sheet->getStyle('A1')->applyFromArray([
             'font' => ['bold' => true, 'size' => 16, 'color' => ['rgb' => 'FFFFFF']],
@@ -54,7 +57,7 @@ class UserManagementController extends Controller
         ]);
         $sheet->getRowDimension(1)->setRowHeight(32);
 
-        $sheet->mergeCells('A2:F2');
+        $sheet->mergeCells('A2:G2');
         $sheet->setCellValue('A2', 'Exported on ' . now()->format('F j, Y g:i A') . '  •  ' . $users->count() . ' user(s)');
         $sheet->getStyle('A2')->applyFromArray([
             'font' => ['italic' => true, 'size' => 10, 'color' => ['rgb' => '65676B']],
@@ -62,9 +65,9 @@ class UserManagementController extends Controller
         ]);
 
         // Header row
-        $headers = ['Full Name', 'Contact Number', 'Email', 'Address', 'Gender', 'Job Title'];
+        $headers = ['Full Name', 'Contact Number', 'Email', 'Address', 'Gender', 'Job Title', 'Password'];
         $sheet->fromArray($headers, null, 'A3');
-        $sheet->getStyle('A3:F3')->applyFromArray([
+        $sheet->getStyle('A3:G3')->applyFromArray([
             'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '1C1E21']],
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
@@ -81,10 +84,12 @@ class UserManagementController extends Controller
             $sheet->setCellValue("D{$row}", $user->address ?: '—');
             $sheet->setCellValue("E{$row}", $user->gender ? ucfirst(strtolower($user->gender)) : '—');
             $sheet->setCellValue("F{$row}", $user->job_title ?: '—');
+            // Explicit string so hash-like or numeric-looking passwords aren't mangled
+            $sheet->setCellValueExplicit("G{$row}", $user->password ?: '—', DataType::TYPE_STRING);
 
             // Zebra striping
             if ($row % 2 === 1) {
-                $sheet->getStyle("A{$row}:F{$row}")->getFill()
+                $sheet->getStyle("A{$row}:G{$row}")->getFill()
                     ->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('F0F2F5');
             }
             $row++;
@@ -93,18 +98,18 @@ class UserManagementController extends Controller
         $last = max($row - 1, 3);
 
         // Borders, alignment, widths
-        $sheet->getStyle("A3:F{$last}")->applyFromArray([
+        $sheet->getStyle("A3:G{$last}")->applyFromArray([
             'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'CED0D4']]],
         ]);
-        $sheet->getStyle("A4:F{$last}")->getAlignment()
+        $sheet->getStyle("A4:G{$last}")->getAlignment()
             ->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
 
-        foreach (['A' => 26, 'B' => 18, 'C' => 32, 'D' => 38, 'E' => 12, 'F' => 24] as $col => $width) {
+        foreach (['A' => 26, 'B' => 18, 'C' => 32, 'D' => 38, 'E' => 12, 'F' => 24, 'G' => 28] as $col => $width) {
             $sheet->getColumnDimension($col)->setWidth($width);
         }
 
         $sheet->freezePane('A4');
-        $sheet->setAutoFilter("A3:F{$last}");
+        $sheet->setAutoFilter("A3:G{$last}");
 
         $filename = 'phishbook_users_' . now()->format('Ymd_His') . '.xlsx';
         $writer = new Xlsx($spreadsheet);
