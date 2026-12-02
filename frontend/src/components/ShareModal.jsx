@@ -3,10 +3,8 @@ import { createPortal } from 'react-dom';
 import api from '../api/axios';
 import { avatarOf } from '../utils/people';
 import EmojiPicker from './EmojiPicker';
+import { useTheme } from '../context/ThemeContext';
 import '../styles/sharemodal.css';
-
-// 'light' matches the rest of the app. Change to 'dark' for the dark look.
-const THEME = 'light';
 
 const PICKER_W = 326;
 const PICKER_H = 400;
@@ -32,6 +30,8 @@ const IcCheck = () => <svg {...svg}><path d="M5 12.500l4.500 4.500L19 7.500" /><
 const firstName = (n) => (n || '').split(' ')[0];
 
 export default function ShareModal({ post, user, conversations = [], sharing, onShare, onShareStory, onSent, onClose }) {
+  const theme = useTheme();
+  const THEME = theme && theme.dark ? 'dark' : 'light';
   const [text, setText] = useState('');
   const [emojiPos, setEmojiPos] = useState(null);
   const [view, setView] = useState('main');   // 'main' | 'msgr' (the "Send in Messenger" step)
