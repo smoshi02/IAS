@@ -17,7 +17,7 @@ export default function UserManagement() {
   const [users, setUsers] = useState([]);
   const [meta, setMeta] = useState({ current_page: 1, last_page: 1, total: 0, from: 0, to: 0 });
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('q') || '');
   const [debounced, setDebounced] = useState('');
   const [status, setStatus] = useState('');
   const [accountType, setAccountType] = useState('');

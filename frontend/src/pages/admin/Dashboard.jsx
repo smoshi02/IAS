@@ -91,7 +91,6 @@ function useSize() {
 function Chart({ rows, series, variant = 'bar' }) {
   const [ref, size] = useSize();
   const [hover, setHover] = useState(null);
-  const uid = useRef(`c${Math.random().toString(36).slice(2, 8)}`).current;
 
   const width = size.width;
   const height = Math.max(MIN_CHART_HEIGHT, size.height);
@@ -127,14 +126,6 @@ function Chart({ rows, series, variant = 'bar' }) {
   return (
     <div ref={ref} className="chart-box">
       <svg width={width} height={height} role="img" onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
-        <defs>
-          {series.map((s) => (
-            <linearGradient key={s.key} id={`${uid}-${s.key}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={s.color} stopOpacity={variant === 'area' ? 0.28 : 1} />
-              <stop offset="100%" stopColor={s.color} stopOpacity={variant === 'area' ? 0 : 0.6} />
-            </linearGradient>
-          ))}
-        </defs>
 
         {ticks.map((t) => (
           <g key={t}>
@@ -157,7 +148,7 @@ function Chart({ rows, series, variant = 'bar' }) {
           const area = `${line} L${pts[pts.length - 1][0]},${baseY} L${pts[0][0]},${baseY} Z`;
           return (
             <g key={s.key}>
-              <path d={area} fill={`url(#${uid}-${s.key})`} />
+              <path d={area} fill={s.color} fillOpacity="0.14" />
               <path d={line} fill="none" stroke={s.color} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
               {hover != null && (
                 <circle cx={cx(hover)} cy={y(rows[hover][s.key] || 0)} r="5" fill="#fff" stroke={s.color} strokeWidth="2.4" />
@@ -176,7 +167,7 @@ function Chart({ rows, series, variant = 'bar' }) {
                 <path
                   key={s.key}
                   d={barPath(cx(i) - groupW / 2 + k * (barW + gap), baseY - h, barW, h, 4)}
-                  fill={`url(#${uid}-${s.key})`}
+                  fill={s.color}
                 />
               );
             })}
@@ -331,8 +322,8 @@ export default function Dashboard() {
   const stats = [
     { label: 'Registered users', value: summary?.total_registered_users, accent: C.blue },
     { label: 'Active users', value: summary?.active_users, accent: C.green },
-    { label: 'Website visits', value: summary?.total_website_visits, accent: '#7B5CE6' },
-    { label: 'Login attempts', value: summary?.total_login_attempts, accent: '#1C3FAE' },
+    { label: 'Website visits', value: summary?.total_website_visits, accent: '#6FA0F5' },
+    { label: 'Login attempts', value: summary?.total_login_attempts, accent: '#1B44B5' },
     { label: 'Successful logins', value: summary?.successful_logins, note: pct(summary?.successful_logins || 0), share: share(summary?.successful_logins || 0), accent: C.green },
     { label: 'Failed logins', value: summary?.failed_logins, note: pct(summary?.failed_logins || 0), share: share(summary?.failed_logins || 0), accent: C.orange },
   ];
@@ -341,7 +332,7 @@ export default function Dashboard() {
     <div className="dashboard">
       <div className="page-header">
         <div>
-          <h1>Dashboard</h1>
+          <h1>Overview</h1>
           <p className="page-sub">Participant registrations and login activity.</p>
         </div>
         <div className="page-actions">
@@ -401,7 +392,7 @@ export default function Dashboard() {
 
         <ChartCard title="New registrations" sub="Last 14 days" span="span-6">
           {loading ? <Skeleton /> : (
-            <Chart rows={registrations} variant="area" series={[{ key: 'total', label: 'Registrations', color: '#7B5CE6' }]} />
+            <Chart rows={registrations} variant="area" series={[{ key: 'total', label: 'Registrations', color: '#6FA0F5' }]} />
           )}
         </ChartCard>
       </div>
